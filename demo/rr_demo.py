@@ -93,19 +93,27 @@ def run_nozzle(outdir):
     binary = NOZZLE_DIR / "bin" / "nozzle"
     if not binary.is_file():
         print("building the 1D nozzle solver ...")
-        build = subprocess.run(
-            ["make", "all"], cwd=NOZZLE_DIR / "src", capture_output=True, text=True
-        )
+        try:
+            build = subprocess.run(
+                ["make", "all"], cwd=NOZZLE_DIR / "src", capture_output=True, text=True
+            )
+        except OSError as error:
+            print("no C toolchain available, skipping stage 1: %s" % error)
+            return None
         if build.returncode != 0:
             print("nozzle build failed, skipping stage 1:\n" + build.stderr)
             return None
 
-    result = subprocess.run(
-        [str(binary), "-i", "input/input16.xml"],
-        cwd=NOZZLE_DIR,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            [str(binary), "-i", "input/input16.xml"],
+            cwd=NOZZLE_DIR,
+            capture_output=True,
+            text=True,
+        )
+    except OSError as error:
+        print("nozzle solver could not be run, skipping stage 1: %s" % error)
+        return None
     if result.returncode != 0:
         print("nozzle solver failed, skipping stage 1:\n" + result.stderr)
         return None
