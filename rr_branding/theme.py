@@ -34,8 +34,8 @@ from pathlib import Path
 import matplotlib as mpl
 import matplotlib.image as mpimg
 import matplotlib.pyplot as plt
-import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
 RR_BLUE = "#10069F"
 RR_BLUE_LIGHT = "#5B57C4"
@@ -55,6 +55,9 @@ RR_CMAP = LinearSegmentedColormap.from_list(
 LOGO_PATH = Path(__file__).resolve().parent.parent / "docs" / "assets" / "rolls-royce-logo.png"
 
 PRODUCT_NAME = "Rolls-Royce Quantum CFD Toolkit"
+
+# Left edge of the badge, as a fraction of the figure width.
+LOGO_MARGIN = 0.02
 
 _SANS_STACK = [
     "Inter",
@@ -142,11 +145,14 @@ def brand_figure(fig, heading, subheading=None, watermark=True):
     """Add the Rolls-Royce header band, badge and footer to a figure."""
     install()
 
-    fig.subplots_adjust(top=0.74, bottom=0.15, left=0.11, right=0.96, wspace=0.28, hspace=0.42)
+    fig.subplots_adjust(top=0.74, bottom=0.15, left=0.14, right=0.96, wspace=0.30, hspace=0.42)
     fig.patch.set_facecolor(RR_WHITE)
 
+    logo_right = _place_logo(fig) if watermark else 0.0
+    text_x = max(0.045, logo_right + 0.02)
+
     fig.text(
-        0.09,
+        text_x,
         0.94,
         heading,
         color=RR_BLUE,
@@ -157,7 +163,7 @@ def brand_figure(fig, heading, subheading=None, watermark=True):
     )
     if subheading:
         fig.text(
-            0.09,
+            text_x,
             0.885,
             subheading,
             color=RR_INK,
@@ -185,40 +191,38 @@ def brand_figure(fig, heading, subheading=None, watermark=True):
         va="bottom",
     )
 
-    if watermark:
-        _place_logo(fig)
-
     return fig
 
 
 def _place_logo(fig):
-    """Draw the Rolls-Royce badge in the top left corner of a figure."""
+    """Draw the badge inside the header band, returning its right edge.
+
+    The badge is sized as a fraction of the figure height and always sits
+    above the header rule, so it never lands on top of the axes of a small
+    single panel figure.
+    """
     logo = logo_image()
     if logo is None:
-        return
+        return 0.0
 
-    figure_height = fig.get_figheight() * fig.dpi
-    height = int(0.14 * figure_height)
-    width = int(height * logo.shape[1] / logo.shape[0])
-
-    try:
-        from PIL import Image
-
-        badge = np.asarray(
-            Image.fromarray((logo * 255).astype("uint8")).resize(
-                (width, height), Image.LANCZOS
-            )
-        )
-    except ImportError:
-        badge = logo
-        height = logo.shape[0]
-
-    fig.figimage(
-        badge,
-        xo=int(0.015 * fig.get_figwidth() * fig.dpi),
-        yo=int(figure_height - height - 0.03 * figure_height),
+    height_fraction = 0.10
+    zoom = height_fraction * fig.get_figheight() * 72.0 / logo.shape[0]
+    badge = AnnotationBbox(
+        OffsetImage(logo, zoom=zoom),
+        (LOGO_MARGIN, 0.985),
+        xycoords="figure fraction",
+        box_alignment=(0.0, 1.0),
+        frameon=False,
+        pad=0.0,
         zorder=10,
     )
+    fig.add_artist(badge)
+
+    aspect = logo.shape[1] / logo.shape[0]
+    width_fraction = (
+        height_fraction * aspect * fig.get_figheight() / fig.get_figwidth()
+    )
+    return LOGO_MARGIN + width_fraction
 
 
 def show_or_save(name, fig=None, outdir=None):
