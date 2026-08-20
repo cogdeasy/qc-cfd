@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Rolls--Royce-Quantum%20CFD-10069F?style=for-the-badge" alt="Rolls-Royce Quantum CFD">
   <img src="https://img.shields.io/badge/Licence-BSD--3--Clause-10069F?style=flat-square" alt="BSD 3-Clause">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-10069F?style=flat-square" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Python-3.12%2B-10069F?style=flat-square" alt="Python 3.12+">
 </p>
 
 CFD test matrices, solvers and Laplacian generators for quantum linear equation
