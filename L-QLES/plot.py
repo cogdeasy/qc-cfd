@@ -103,10 +103,13 @@ def plotsol_2d(x, y, s, status, splitp):
     plt.axis('off')
 
 #   plot
-    if not splitp:
+    if splitp:
+       brand_figure(fig, "L-QLES mesh", "2D Laplacian, mesh")
+       show_or_save("lqles-mesh-2d", fig=fig)
+    else:
        if not status: fig.suptitle ("Solution status = False")
-    brand_figure(fig, "L-QLES solution", "2D Laplacian, scalar field and mesh")
-    show_or_save("lqles-solution-2d", fig=fig)
+       brand_figure(fig, "L-QLES solution", "2D Laplacian, scalar field and mesh")
+       show_or_save("lqles-solution-2d", fig=fig)
 
     return
 
@@ -183,10 +186,13 @@ def plotsol_3d(x, y, z, s, cut, status, splitp):
 #   plt.tight_layout()
 
 #   plot
-    if not splitp:
+    if splitp:
+       brand_figure(fig, "L-QLES mesh", "3D Laplacian, mesh")
+       show_or_save("lqles-mesh-3d", fig=fig)
+    else:
        if not status: fig.suptitle ("Solution status = False")
-    brand_figure(fig, "L-QLES solution", "3D Laplacian, cut plane and mesh")
-    show_or_save("lqles-solution-3d", fig=fig)
+       brand_figure(fig, "L-QLES solution", "3D Laplacian, cut plane and mesh")
+       show_or_save("lqles-solution-3d", fig=fig)
 
     return
 
@@ -215,6 +221,10 @@ def plotmat(A, splitp):
     plt.gca().xaxis.set_ticks_position('bottom')
     plt.title('Matrix sparsity pattern\n',fontsize=14)
     plt.grid(False)
-    brand_figure(plt.gcf(), "L-QLES Laplacian", "Matrix values and sparsity pattern")
-    show_or_save("lqles-matrix", fig=plt.gcf())
+    if splitp:
+       brand_figure(plt.gcf(), "L-QLES Laplacian", "Matrix sparsity pattern")
+       show_or_save("lqles-matrix-sparsity", fig=plt.gcf())
+    else:
+       brand_figure(plt.gcf(), "L-QLES Laplacian", "Matrix values and sparsity pattern")
+       show_or_save("lqles-matrix", fig=plt.gcf())
     return
