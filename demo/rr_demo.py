@@ -61,6 +61,7 @@ import numpy as np  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "demo"))
 
 import hhl  # noqa: E402
 from rr_branding import RR_BLUE, RR_SERIES, banner, brand_figure, install, show_or_save  # noqa: E402
