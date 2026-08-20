@@ -31,22 +31,32 @@
 #                                                                                               #
 #################################################################################################
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from scipy.sparse import csr_matrix
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from rr_branding import RR_BLUE, brand_figure, install, show_or_save
+
+install()
 
 ###########################################################
 #   plot 1d solution vector                               #
 ###########################################################
 
 def plotsol_1d(x, s, status):
-    plt.plot(x, s, 'o', linestyle = 'solid',  color = 'blue')
+    fig = plt.figure(figsize=(8,5))
+    plt.plot(x, s, 'o', linestyle = 'solid',  color = RR_BLUE)
     if not status: plt.title ("Solution status = False")
     plt.xlabel("Mesh coordinate")
-    plt.ylabel("scalar value")
+    plt.ylabel("Scalar value")
     plt.grid()
-    plt.show()
+    brand_figure(fig, "L-QLES solution", "1D Laplacian, Poisson solution")
+    show_or_save("lqles-solution-1d", fig=fig)
     return
 
 ###########################################################
@@ -71,7 +81,9 @@ def plotsol_2d(x, y, s, status, splitp):
     plt.title("Scalar Field\n", fontsize=14)
     plt.xlabel("x-coordinate", fontsize=14)
     plt.ylabel("y-coordinate", fontsize=14)
-    if splitp: plt.show()
+    if splitp:
+       brand_figure(fig, "L-QLES solution", "2D Laplacian, scalar field")
+       show_or_save("lqles-field-2d", fig=fig)
 
 #   mesh
     if not splitp:
@@ -83,18 +95,18 @@ def plotsol_2d(x, y, s, status, splitp):
     ax.set_aspect('equal')
 
     X, Y = np.meshgrid(x, y)
-    plt.plot(X,Y,  linestyle = 'solid',  color = 'blue');
-    plt.plot(np.transpose(X), np.transpose(Y), linestyle = 'solid',  color = 'blue');
+    plt.plot(X,Y,  linestyle = 'solid',  color = RR_BLUE);
+    plt.plot(np.transpose(X), np.transpose(Y), linestyle = 'solid',  color = RR_BLUE);
     plt.title("Mesh", fontsize=14)
     plt.xlabel("x-coordinate")
     plt.ylabel("y-coordinate")
     plt.axis('off')
-    plt.tight_layout()
 
 #   plot
     if not splitp:
        if not status: fig.suptitle ("Solution status = False")
-    plt.show()
+    brand_figure(fig, "L-QLES solution", "2D Laplacian, scalar field and mesh")
+    show_or_save("lqles-solution-2d", fig=fig)
 
     return
 
@@ -149,7 +161,9 @@ def plotsol_3d(x, y, z, s, cut, status, splitp):
     plt.title("Scalar Field\n", fontsize=14)
     plt.xlabel(xpl, fontsize=14)
     plt.ylabel(ypl, fontsize=14)
-    if splitp: plt.show()
+    if splitp:
+       brand_figure(fig, "L-QLES solution", "3D Laplacian, cut plane")
+       show_or_save("lqles-field-3d", fig=fig)
 
 #   mesh
     if not splitp:
@@ -160,8 +174,8 @@ def plotsol_3d(x, y, z, s, cut, status, splitp):
        ax = plt.subplot()
     ax.set_aspect('equal')
 
-    plt.plot(xp, yp,  linestyle = 'solid',  color = 'blue');
-    plt.plot(np.transpose(xp), np.transpose(yp), linestyle = 'solid',  color = 'blue');
+    plt.plot(xp, yp,  linestyle = 'solid',  color = RR_BLUE);
+    plt.plot(np.transpose(xp), np.transpose(yp), linestyle = 'solid',  color = RR_BLUE);
     plt.title("Mesh", fontsize=14)
     plt.xlabel(xpl)
     plt.ylabel(ypl)
@@ -171,7 +185,8 @@ def plotsol_3d(x, y, z, s, cut, status, splitp):
 #   plot
     if not splitp:
        if not status: fig.suptitle ("Solution status = False")
-    plt.show()
+    brand_figure(fig, "L-QLES solution", "3D Laplacian, cut plane and mesh")
+    show_or_save("lqles-solution-3d", fig=fig)
 
     return
 
@@ -186,16 +201,20 @@ def plotmat(A, splitp):
     clb=plt.colorbar();
     clb.set_label('Matrix elements values');
     plt.title('Matrix values',fontsize=16)
-    plt.tight_layout()
     plt.grid()
-    if splitp: plt.show()
+    if splitp:
+       brand_figure(plt.gcf(), "L-QLES Laplacian", "Matrix values")
+       show_or_save("lqles-matrix-values", fig=plt.gcf())
 
     if not splitp:
        ax = plt.subplot(122)
+    else:
+       fig = plt.figure(figsize=(6,6))
     SP = csr_matrix(A)
-    plt.spy(SP, markersize=2)
+    plt.spy(SP, markersize=2, color=RR_BLUE)
+    plt.gca().xaxis.set_ticks_position('bottom')
     plt.title('Matrix sparsity pattern\n',fontsize=14)
-    plt.tight_layout()
-    plt.grid()
-    plt.show()
+    plt.grid(False)
+    brand_figure(plt.gcf(), "L-QLES Laplacian", "Matrix values and sparsity pattern")
+    show_or_save("lqles-matrix", fig=plt.gcf())
     return

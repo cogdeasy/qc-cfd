@@ -1,0 +1,8 @@
+# Rolls-Royce Quantum CFD Toolkit - versions the demo is verified against.
+numpy==2.5.2
+scipy==1.18.0
+matplotlib==3.11.1
+pillow==12.3.0
+
+# Optional, only needed for the branded notebook:
+#   pip install jupyterlab

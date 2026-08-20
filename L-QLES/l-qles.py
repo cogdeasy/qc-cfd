@@ -33,6 +33,8 @@
 
 import os.path
 import sys, getopt
+from pathlib import Path
+
 import numpy as np
 from numpy import linalg as lin
 from scipy import sparse
@@ -44,6 +46,9 @@ from matvec  import matvec_1d,  matvec_2d,  matvec_3d
 from plot    import plotsol_1d, plotsol_2d, plotsol_3d, plotmat
 from reorder import reorder
 from save    import case_save_npz, case_save_bin
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from rr_branding import banner
 
 ###########################################################
 #   read command line arguments                           #
@@ -107,6 +112,8 @@ def read_args(argv):
 #   main routine                                          #
 ###########################################################
 def laplace(argv):
+
+    print(banner("L-QLES", "Laplacians for quantum linear equation solvers"))
 
 #   read input file 
     inputfile, mplot, splot, cut, degen, eigen, order, psplt = read_args(argv)

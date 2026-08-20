@@ -10,3 +10,10 @@ bin
 lib
 # Python cache
 __pycache__
+
+# Generated demo output
+demo/output
+# Generated case files
+l*_*_dddd_*
+nozzle_*.hst
+nozzle_*.sol

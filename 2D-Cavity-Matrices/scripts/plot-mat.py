@@ -13,11 +13,17 @@
 # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import sys, getopt
+from pathlib import Path
 import csv
 import numpy as np
 from scipy import sparse
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from rr_branding import RR_BLUE, RR_SERIES, brand_figure, install, show_or_save
+
+install()
 
 ###########################################################
 #   get command line arguments                            #
@@ -71,7 +77,7 @@ def read_mat(filename):
 
     file = open(filename, "rb")
 
-    real = np.fromfile(file, dtype=np.bool,  count=1)
+    real = np.fromfile(file, dtype=np.bool_, count=1)
     nrow = np.fromfile(file, dtype=np.int64, count=1)
     ncol = np.fromfile(file, dtype=np.int64, count=1)
     nonz = np.fromfile(file, dtype=np.int64, count=1)
@@ -118,39 +124,48 @@ def main(argv):
 
 #   plot sparsity pattern of matrix
     if(mfile):
-       plt.spy(S, markersize=2)
-       plt.show()
+       fig, ax = plt.subplots()
+       ax.spy(S, markersize=2, color=RR_BLUE)
+       ax.xaxis.set_ticks_position('bottom')
+       ax.grid(False)
+       brand_figure(fig, "Matrix sparsity pattern", mfile)
+       show_or_save("cavity-sparsity", fig=fig)
 
 #   plot vectors
     if(bfile and xfile):
        fig, ax = plt.subplots()
-       plt.title("Right hand side and solution vectors")
-       plt.xlabel("Index")
-       plt.ylabel("Normalised pressure")
-       ax.plot(b, label = 'RHS',  linestyle = 'solid',  color = 'black')
-       ax.plot(x, label = 'Soln', linestyle = 'dashed', color = 'black')
+       ax.set_title("Right hand side and solution vectors")
+       ax.set_xlabel("Index")
+       ax.set_ylabel("Normalised pressure")
+       ax.plot(b, label = 'RHS',  linestyle = 'solid',  color = RR_SERIES[0])
+       ax.plot(x, label = 'Soln', linestyle = 'dashed', color = RR_SERIES[1])
        ax.yaxis.set_major_formatter(mtick.FormatStrFormatter('%.0e'))
        ax.legend()
 #      ax.yaxis.set_label_coords(.035, .5)
-       plt.grid()
-       plt.show()
+       ax.grid(True)
+       brand_figure(fig, "CFD system vectors", bfile + " / " + xfile)
+       show_or_save("cavity-vectors", fig=fig)
        return
 
     if(bfile):
-       plt.title("Right hand side vector")
-       plt.xlabel("index")
-       plt.ylabel("normalised pressure")
-       plt.plot(b)
-       plt.grid()
-       plt.show()
+       fig, ax = plt.subplots()
+       ax.set_title("Right hand side vector")
+       ax.set_xlabel("Index")
+       ax.set_ylabel("Normalised pressure")
+       ax.plot(b, color=RR_SERIES[0])
+       ax.grid(True)
+       brand_figure(fig, "CFD right hand side vector", bfile)
+       show_or_save("cavity-rhs", fig=fig)
 
     if(xfile):
-       plt.title("Solution vector")
-       plt.xlabel("index")
-       plt.ylabel("normalised pressure")
-       plt.plot(x)
-       plt.grid()
-       plt.show()
+       fig, ax = plt.subplots()
+       ax.set_title("Solution vector")
+       ax.set_xlabel("Index")
+       ax.set_ylabel("Normalised pressure")
+       ax.plot(x, color=RR_SERIES[0])
+       ax.grid(True)
+       brand_figure(fig, "CFD solution vector", xfile)
+       show_or_save("cavity-solution", fig=fig)
 
 
 if __name__ == "__main__":
