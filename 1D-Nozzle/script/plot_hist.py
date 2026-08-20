@@ -30,9 +30,15 @@
 
 import sys, getopt
 from os.path import exists
+from pathlib import Path
 import csv
 import numpy as np
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from rr_branding import RR_SERIES, brand_figure, install, show_or_save
+
+install()
 
 ###########################################################
 #   get command line arguments                            #
@@ -99,12 +105,12 @@ if __name__ == "__main__":
        ax.semilogy()
        ax.grid()
     
-    colours = iter(['r', 'g', 'b', 'c', 'm'])
+    colours = iter(RR_SERIES)
 
-    ax1.title.set_text('du_rms')
-    ax2.title.set_text('dp_rms')
-    ax3.title.set_text('resu_rms')
-    ax4.title.set_text('resp_rms')
+    ax1.set_title('du_rms')
+    ax2.set_title('dp_rms')
+    ax3.set_title('resu_rms')
+    ax4.set_title('resp_rms')
 
     for f in filelist:
        c = next(colours)
@@ -123,7 +129,7 @@ if __name__ == "__main__":
     ax3.legend(loc="upper right")
     ax4.legend(loc="upper right")
 
-    fig.suptitle("Convergence histories", fontsize="x-large")
-    plt.gcf().set_size_inches(10, 8)               # pane dimensions in inches
-    plt.show()
+    plt.gcf().set_size_inches(10, 9)               # pane dimensions in inches
+    brand_figure(fig, "Convergence histories", "1D nozzle solver residual histories")
+    show_or_save("nozzle-convergence", fig=fig)
 

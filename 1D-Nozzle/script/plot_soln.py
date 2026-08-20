@@ -30,10 +30,16 @@
 
 import sys, getopt
 from os.path import exists
+from pathlib import Path
 import csv
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from rr_branding import RR_SERIES, brand_figure, install, show_or_save
+
+install()
 
 ###########################################################
 #   get command line arguments                            #
@@ -125,10 +131,10 @@ def plot_incomp(filelist):
     for ax in (ax1, ax2):
        ax.grid()
 
-    colours = iter(['r', 'g', 'b', 'c', 'm'])
+    colours = iter(RR_SERIES)
 
-    ax1.title.set_text('velocity')
-    ax2.title.set_text('pressure')
+    ax1.set_title('Velocity')
+    ax2.set_title('Pressure')
 
     for f in filelist:
        c = next(colours)
@@ -139,9 +145,9 @@ def plot_incomp(filelist):
     ax1.legend(loc="lower center")
     ax2.legend(loc="upper center")
 
-    fig.suptitle("Flow solution", fontsize="x-large")
-    plt.gcf().set_size_inches(10, 5)               # pane dimensions in inches
-    plt.show()
+    plt.gcf().set_size_inches(10, 6)               # pane dimensions in inches
+    brand_figure(fig, "Nozzle flow solution", "1D nozzle solver, incompressible flow")
+    show_or_save("nozzle-solution", fig=fig)
 
 
 ###########################################################
@@ -155,12 +161,12 @@ def plot_comp(filelist):
     for ax in (ax1, ax2, ax3, ax4):
        ax.grid()
 
-    colours = iter(['r', 'g', 'b', 'c', 'm'])
+    colours = iter(RR_SERIES)
 
-    ax1.title.set_text('velocity')
-    ax2.title.set_text('pressure')
-    ax3.title.set_text('area')
-    ax4.title.set_text('Mach number')
+    ax1.set_title('Velocity')
+    ax2.set_title('Pressure')
+    ax3.set_title('Area')
+    ax4.set_title('Mach number')
 
     for f in filelist:
        c = next(colours)
@@ -175,9 +181,9 @@ def plot_comp(filelist):
     ax3.legend(loc="upper center")
     ax4.legend(loc="lower center")
 
-    fig.suptitle("Flow solution", fontsize="x-large")
-    plt.gcf().set_size_inches(10, 8)               # pane dimensions in inches
-    plt.show()
+    plt.gcf().set_size_inches(10, 9)               # pane dimensions in inches
+    brand_figure(fig, "Nozzle flow solution", "1D nozzle solver, compressible flow")
+    show_or_save("nozzle-solution", fig=fig)
 
 
 ###########################################################
