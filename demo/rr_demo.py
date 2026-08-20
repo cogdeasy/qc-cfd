@@ -65,6 +65,9 @@ sys.path.insert(0, str(REPO_ROOT))
 import hhl  # noqa: E402
 from rr_branding import RR_BLUE, RR_SERIES, banner, brand_figure, install, show_or_save  # noqa: E402
 
+# Below four clock qubits the emulated phase estimation resolves nothing useful.
+MIN_CLOCK_QUBITS = 4
+
 CAVITY_DATA = REPO_ROOT / "2D-Cavity-Matrices" / "data"
 NOZZLE_DIR = REPO_ROOT / "1D-Nozzle"
 
@@ -110,6 +113,9 @@ def run_nozzle(outdir):
     solution = NOZZLE_DIR / "nozzle_016_coco.sol"
     if not solution.is_file():
         solution = NOZZLE_DIR / "output" / "nozzle_016_coco.sol"
+    if not solution.is_file():
+        print("no nozzle solution file found, skipping stage 1")
+        return None
     data = np.genfromtxt(solution, delimiter=",", skip_header=1)
 
     x, area, velocity, pressure, mach = data[:, 1], data[:, 2], data[:, 4], data[:, 5], data[:, 7]
@@ -287,10 +293,12 @@ def main(argv=None):
     parser.add_argument("--mesh", default="16x16",
                         help="cavity pressure correction matrix to solve")
     parser.add_argument("--max-clock-qubits", type=int, default=12,
-                        help="largest QPE clock register used by the emulator")
+                        help="largest QPE clock register used by the emulator, at least 4")
     parser.add_argument("--skip-nozzle", action="store_true",
                         help="skip the C nozzle solver stage")
     args = parser.parse_args(argv)
+    if args.max_clock_qubits < MIN_CLOCK_QUBITS:
+        parser.error("--max-clock-qubits must be at least %d" % MIN_CLOCK_QUBITS)
 
     install()
     outdir = Path(args.outdir)
@@ -310,7 +318,7 @@ def main(argv=None):
     plot_system(matrix, rhs, solution, args.mesh, outdir)
 
     stage_heading(3, "Emulated HHL quantum linear solve")
-    clock_range = list(range(4, args.max_clock_qubits + 1, 2))
+    clock_range = list(range(MIN_CLOCK_QUBITS, args.max_clock_qubits + 1, 2))
     summary = quantum_solve(matrix, rhs, args.mesh, outdir, clock_range)
 
     stage_heading(4, "Quantum resource estimates")
